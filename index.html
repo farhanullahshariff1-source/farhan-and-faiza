@@ -237,6 +237,7 @@ section,footer{position:relative;overflow:hidden}
 .count li{min-width:72px}
 .count b{display:block;font:700 clamp(44px,7.5vw,74px)/1 "Cormorant Garamond",serif;font-style:normal;font-variant-numeric:lining-nums tabular-nums}
 .count span{font-size:17px;font-weight:500;color:var(--ink)}
+@media(max-width:420px){.date h2{font-size:7.9vw}.count{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:330px;margin-inline:auto}.count[hidden]{display:none}.count li{min-width:0}.count b{font-size:clamp(34px,11vw,44px)}}
 .after{margin:clamp(30px,6vh,56px) 0 0;font-size:clamp(24px,3.4vw,34px);color:var(--blush)}
 </style>
 <section class="card band date" id="date" aria-label="Date">
