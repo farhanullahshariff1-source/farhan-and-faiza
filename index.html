@@ -169,7 +169,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.55 "Cormorant Ga
     <div class="bloom"></div>
     <picture class="flap"><source media="(max-aspect-ratio: 33/50)" srcset="rose-p-flap.webp"><source media="(max-aspect-ratio: 6/5)" srcset="rose-s-flap.webp"><img src="rose-l-flap.webp" alt=""></picture>
     <picture class="flap flap2"><source media="(max-aspect-ratio: 33/50)" srcset="rose-p-flap.webp"><source media="(max-aspect-ratio: 6/5)" srcset="rose-s-flap.webp"><img src="rose-l-flap.webp" alt=""></picture>
-    <div class="ride"><div class="seal"><img src="seal.webp" alt=""></div></div>
+    <div class="ride"><div class="seal"><img src="seal-ff.webp" alt=""></div></div>
     <div class="flare"></div>
   </div>
   <p class="cap who" style="margin:0"><b class="foil">Farhan &amp; Faiza</b><span>26 January 2027</span></p>
@@ -424,9 +424,9 @@ function build(el) {
 
 const FPATH = G.f.d[0];
 function monoSVG() {
-  const svg = mk('svg', { viewBox: '-20 -640 980 760', role: 'img', 'aria-label': 'F F' });
-  svg.style.setProperty('--ar', 980 / 760);
-  svg.append(mk('path', { d: FPATH }), mk('path', { d: FPATH, transform: 'translate(300 70) scale(.78)' }));
+  const svg = mk('svg', { viewBox: '12 -569 792 739', role: 'img', 'aria-label': 'F F' });
+  svg.style.setProperty('--ar', 792 / 739);
+  svg.append(mk('path', { d: FPATH }), mk('path', { d: FPATH, transform: 'translate(116.95 121.26) scale(.7539)' }));
   return svg;
 }
 function monogram(el, still) {
