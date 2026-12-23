@@ -67,8 +67,10 @@ section,footer{position:relative;overflow:hidden}
 
 <style>
 @property --r{syntax:"<length>";inherits:false;initial-value:0px}
-#cover{--rise:.70;--seal:clamp(100px,min(35vw,21vh),190px);position:fixed;inset:0;z-index:20;display:none;overflow:hidden;background:#2a0710}
+#cover{--rise:.70;--cover:10.8vw;--seal:max(var(--cover),clamp(100px,min(35vw,21vh),190px));position:fixed;inset:0;z-index:20;display:none;overflow:hidden;background:#2a0710}
 .js #cover{display:block}
+/* the seal always hides the slot behind it, whatever the window shape */
+@media (max-aspect-ratio:6/5){#cover{--cover:16vw}}@media (max-aspect-ratio:33/50){#cover{--cover:25vw}}
 #cover.gone{pointer-events:none;background:none}
 .env{position:absolute;inset:0;transform-origin:50% 48.5%;opacity:0;transition:opacity .9s ease,transform 1.9s cubic-bezier(.62,0,.78,.3)}
 #cover.ready .env{opacity:1}
