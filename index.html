@@ -115,6 +115,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.55 "Cormorant Ga
 .seal::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,250,230,.75) 50%,transparent 60%) 130% 0/300% 100% no-repeat;-webkit-mask:url(seal-ff.webp) center/100% 100%;mask:url(seal-ff.webp) center/100% 100%;animation:shine 5.5s ease-in-out 1.6s infinite}
 @keyframes shine{0%{background-position:130% 0}35%,100%{background-position:-30% 0}}
 #cover.press .seal{animation:press .55s ease}
+/* when tapped, a light runs round the ring inside the seal, then the whole ring glows */
+.seal .ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;mix-blend-mode:screen}
+.ring circle{fill:none;stroke-linecap:round}
+.ring .halo{stroke:#ffd98a;stroke-width:4.2;opacity:0;filter:blur(1.6px)}
+.ring .run{stroke:#fff6dc;opacity:0;stroke-dasharray:0 100}
+.ring .t1{stroke-width:2.1}.ring .t2{stroke-width:3.2;stroke:#ffe6a8;filter:blur(.6px)}.ring .t3{stroke-width:6.5;stroke:#ffc65e;filter:blur(2.2px)}
+.seal img{transition:filter .9s ease}
+#cover.ring .seal img{filter:brightness(1.12) drop-shadow(0 0 calc(var(--seal) * .06) rgba(255,200,110,.55))}
+#cover.lift .seal img{filter:none;transition:filter 1.4s ease}
 @keyframes press{40%{transform:scale(.94)}}
 /* light through the gap */
 .env .rays{position:absolute;left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax;mix-blend-mode:screen;background:conic-gradient(from 8deg,rgba(255,196,96,.0) 0 5deg,rgba(255,205,120,.42) 9deg,transparent 14deg 31deg,rgba(255,196,96,.28) 36deg,transparent 40deg 58deg,rgba(255,214,140,.4) 65deg,transparent 71deg 92deg,rgba(255,190,90,.25) 99deg,transparent 105deg 127deg,rgba(255,205,120,.38) 133deg,transparent 141deg 158deg,rgba(255,220,150,.45) 167deg,transparent 174deg 190deg,rgba(255,196,96,.35) 197deg,transparent 203deg 224deg,rgba(255,205,120,.4) 231deg,transparent 239deg 262deg,rgba(255,190,90,.26) 268deg,transparent 275deg 291deg,rgba(255,214,140,.42) 299deg,transparent 306deg 329deg,rgba(255,196,96,.3) 337deg,transparent 344deg);-webkit-mask-image:radial-gradient(closest-side,#000 4%,rgba(0,0,0,.45) 16%,transparent 42%);mask-image:radial-gradient(closest-side,#000 4%,rgba(0,0,0,.45) 16%,transparent 42%);transition:opacity 2.2s ease .4s}
@@ -133,7 +142,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.55 "Cormorant Ga
 @keyframes amber{0%,14%{opacity:1}100%{opacity:0}}
 .cap{position:absolute;left:0;right:0;text-align:center;pointer-events:none;opacity:0;transition:opacity 1s ease .5s}
 #cover.ready .cap{opacity:1}
-#cover.tap .cap{opacity:0;transition:opacity .5s ease}
+#cover.ring .cap,#cover.tap .cap{opacity:0;transition:opacity .5s ease}
 .cap.who{top:11.5%}
 .cap.who b{display:block;font:400 clamp(38px,min(11vw,8vh),68px)/1.15 "Luxurious Script",cursive;padding:0 .2em;filter:drop-shadow(0 2px 3px rgba(20,0,4,.7))}
 .cap.who span{color:var(--blush);font-size:clamp(16px,2.2vh,20px);text-shadow:0 1px 3px rgba(20,0,4,.8)}
@@ -169,7 +178,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.55 "Cormorant Ga
     <div class="bloom"></div>
     <picture class="flap"><source media="(max-aspect-ratio: 33/50)" srcset="rose-p-flap.webp"><source media="(max-aspect-ratio: 6/5)" srcset="rose-s-flap.webp"><img src="rose-l-flap.webp" alt=""></picture>
     <picture class="flap flap2"><source media="(max-aspect-ratio: 33/50)" srcset="rose-p-flap.webp"><source media="(max-aspect-ratio: 6/5)" srcset="rose-s-flap.webp"><img src="rose-l-flap.webp" alt=""></picture>
-    <div class="ride"><div class="seal"><img src="seal-ff.webp" alt=""></div></div>
+    <div class="ride"><div class="seal"><img src="seal-ff.webp" alt=""><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-90 50 50)"><circle class="halo" cx="50" cy="50" r="30.4" pathLength="100"/><circle class="run t3" cx="50" cy="50" r="30.4" pathLength="100"/><circle class="run t2" cx="50" cy="50" r="30.4" pathLength="100"/><circle class="run t1" cx="50" cy="50" r="30.4" pathLength="100"/></g></svg></div></div>
     <div class="flare"></div>
   </div>
   <p class="cap who" style="margin:0"><b class="foil">Farhan &amp; Faiza</b><span>26 January 2027</span></p>
@@ -626,17 +635,31 @@ if (!(window.CSS && CSS.registerProperty)) root.classList.add('noprop');
 const loaded = Promise.all([...cover.querySelectorAll('img')].map(im => im.decode().catch(() => {})));
 const ready = Promise.race([loaded, new Promise(r => setTimeout(r, 3500))]).then(() => cover.classList.add('ready'));
 let opened = false;
+function ringLight() {
+  const halo = cover.querySelector('.ring .halo');
+  halo.animate([{ opacity: 0 }, { opacity: 0, offset: .3 }, { opacity: 1, offset: .52 }, { opacity: .9, offset: .78 }, { opacity: 0 }], { duration: 3300, easing: 'ease-in-out', fill: 'forwards' });
+  if (reduce) return;
+  /* a comet of light: a bright head with a softer tail, one and a quarter times round */
+  for (const [c, L, a] of [['t1', 9, 1], ['t2', 18, .95], ['t3', 32, .9]]) {
+    const el = cover.querySelector('.ring .' + c);
+    el.style.strokeDasharray = `${L} ${100 - L}`;
+    el.animate([{ strokeDashoffset: L }, { strokeDashoffset: L - 125 }], { duration: 1500, easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'forwards' });
+    el.animate([{ opacity: 0 }, { opacity: a, offset: .12 }, { opacity: a, offset: .8 }, { opacity: 0 }], { duration: 1500, fill: 'forwards' });
+  }
+}
 async function openCover() {
   if (opened) return;
   opened = true;
   cover.classList.add('press');
   await ready;
   const q = (ms, fn) => setTimeout(fn, ms);
-  cover.classList.add('tap');
-  q(1350, () => { cover.classList.add('lift'); if (!reduce) burst(); });
-  q(2350, () => cover.classList.add('glow'));
-  q(4200, () => cover.classList.add('zoom'));
-  q(5950, () => {
+  cover.classList.add('ring'); ringLight();
+  const D = 1400;
+  q(D, () => cover.classList.add('tap'));
+  q(D + 1350, () => { cover.classList.add('lift'); if (!reduce) burst(); });
+  q(D + 2350, () => cover.classList.add('glow'));
+  q(D + 4200, () => cover.classList.add('zoom'));
+  q(D + 5950, () => {
     cover.classList.add('gone');
     root.classList.remove('locked');
     bism.classList.add('arrive');
@@ -646,7 +669,7 @@ async function openCover() {
     play(bism, 0);
     arrowOn = true; setTimeout(moveCards, 3600); stage.focus({ preventScroll: true });
   });
-  q(8200, () => { cover.style.display = 'none'; bism.classList.remove('arrive'); coverOn = false; setPetals(); });
+  q(D + 8200, () => { cover.style.display = 'none'; bism.classList.remove('arrive'); coverOn = false; setPetals(); });
 }
 openBtn.addEventListener('click', openCover);
 
