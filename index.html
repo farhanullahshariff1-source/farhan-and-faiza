@@ -175,7 +175,7 @@ section,footer{position:relative;overflow:hidden}
 .bismc .ar{margin:0;font-size:clamp(32px,10.7vw,92px);line-height:1.8}
 .js .bismc .ar{clip-path:inset(-30% -6% -30% 100%);transition:clip-path 2.8s cubic-bezier(.6,.1,.3,1) .2s}
 .js .bismc .ar.in{clip-path:inset(-30% -6% -30% -6%)}
-.bismc .tr{margin:-.6em 0 0;color:var(--ink);font-weight:500;font-size:clamp(20px,2.8vw,28px);max-width:22em;text-wrap:balance}
+.bismc .tr{margin:-.6em 0 0;color:var(--ink);font-weight:500;font-size:clamp(20px,2.8vw,28px);max-width:min(22em,74vw);text-wrap:balance}
 .bismc .fl{margin-top:28px}
 </style>
 <section class="card bismc" id="bism" aria-label="Bismillah">
@@ -202,7 +202,7 @@ section,footer{position:relative;overflow:hidden}
 .bride .parent{text-align:right}
 .bigamp{position:absolute;z-index:0;left:50%;top:56%;transform:translate(-50%,-50%);--h:clamp(220px,38vw,420px);width:max-content;opacity:.1}
 .bigamp path,.midamp path{fill:url(#blushfill);stroke:none}
-@media(max-width:700px){.groom .row{padding-left:0;flex-direction:column;align-items:flex-start}.bride{display:flex;flex-direction:column;align-items:flex-end}.bride .row{display:contents}.bride [data-k=bride1]{order:1}.bride [data-k=bride2]{order:2}.bride .parent{order:3;margin:6px 0 0}.row .parent{margin:2px 0 12px}.bigamp{--h:280px;top:52%;opacity:.07}}
+@media(max-width:700px){.hero{padding:calc(48px + var(--apex,110px) * .94) clamp(38px,10.5vw,64px) 34px}.lede{font-weight:600;color:#ecd0cd;line-height:1.4;margin-bottom:clamp(10px,2.4vh,26px)}.nm{--h:clamp(74px,min(21vw,13.2svh),120px)}.groom .row{margin-top:calc(var(--h,84px) * -.13)}.bride{margin-top:clamp(2px,1.6vh,18px)}.bride [data-k=bride2]{margin-top:calc(var(--h) * -.13)}.groom .row{padding-left:0;flex-direction:column;align-items:flex-start}.bride{display:flex;flex-direction:column;align-items:flex-end}.bride .row{display:contents}.bride [data-k=bride1]{order:1}.bride [data-k=bride2]{order:2}.bride .parent{order:3;margin:6px 0 0}.row .parent{margin:2px 0 12px}.bigamp{--h:280px;top:52%;opacity:.07}}
 </style>
 <section class="card hero" id="names" aria-label="The couple">
   <div class="arch" aria-hidden="true"><svg class="keep"></svg></div>
