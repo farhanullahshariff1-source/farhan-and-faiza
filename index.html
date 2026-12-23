@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Italianno&family=Luxurious+Script&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Italianno&family=Luxurious+Script&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#1f060b;--bg2:#2b0a11;--band:#3b0c16;--ink:#f7e7e3;--soft:#dcb9b8;--blush:#f2c4c6;--rose:#e2909c;--gold:#d2ad66;--gold2:#f3dc9f;--gold3:#9a773a;--wine:#5a1421}
 *{box-sizing:border-box;min-width:0}
@@ -27,6 +27,8 @@ section,footer{position:relative;overflow:hidden}
 .card{min-height:100svh;display:grid;align-content:center;justify-items:center;scroll-snap-align:start;background:radial-gradient(120% 80% at 50% 45%,#35101b 0%,var(--bg) 72%)}
 .card>*:not(.frame):not(.arch){position:relative;z-index:2}
 .foil{background:linear-gradient(100deg,var(--gold3),var(--gold2) 30%,var(--gold) 50%,var(--gold2) 70%,var(--gold3));-webkit-background-clip:text;background-clip:text;color:transparent}
+/* brighter leaf for the lines guests must read: no dark ends that sink into the maroon */
+.ar.foil,.date .foil{background-image:linear-gradient(100deg,#e6c47a,#fff1c4 28%,#f0d28c 50%,#fff1c4 72%,#e6c47a)}
 .ink{display:block;line-height:1;font:var(--h,80px)/1.1 "Luxurious Script",cursive;font-style:normal;color:var(--gold)}
 .ink svg{display:block;height:auto;width:calc(var(--h,80px) * var(--ar));max-width:100%;overflow:visible}
 .ink path{fill:url(#foil);fill-opacity:0;stroke:var(--gold2);stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
@@ -42,7 +44,7 @@ section,footer{position:relative;overflow:hidden}
 .c1{left:-1px;top:-1px}.c2{right:-1px;top:-1px;transform:scaleX(-1)}.c3{left:-1px;bottom:-1px;transform:scaleY(-1)}.c4{right:-1px;bottom:-1px;transform:scale(-1)}
 .arch{position:absolute;top:46px;bottom:clamp(14px,3vw,30px);left:clamp(12px,4vw,56px);right:clamp(12px,4vw,56px);pointer-events:none;z-index:1}
 .arch svg{display:block;width:100%;height:100%;overflow:visible}.arch path.in{opacity:.5}
-.ar{font-family:Amiri,"Noto Naskh Arabic",serif;font-style:normal;line-height:1.9}
+.ar{font-family:Amiri,"Noto Naskh Arabic",serif;font-weight:700;font-style:normal;line-height:1.9}
 /* room for the marks above and below the letters, which the foil fill would otherwise cut off */
 .ar.foil{padding:.35em .25em .6em!important;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .js .rv{opacity:0;transform:translateY(12px);transition:opacity 1.4s ease var(--d,0s),transform 1.4s cubic-bezier(.2,.7,.2,1) var(--d,0s)}
@@ -170,10 +172,10 @@ section,footer{position:relative;overflow:hidden}
 <style>
 .bismc{padding:calc(56px + var(--apex,140px) * .55) 24px clamp(48px,8vh,90px);text-align:center}
 .bism-in{display:grid;justify-items:center}
-.bismc .ar{margin:0;font-size:clamp(34px,11.4vw,92px);line-height:1.8}
+.bismc .ar{margin:0;font-size:clamp(32px,10.7vw,92px);line-height:1.8}
 .js .bismc .ar{clip-path:inset(-30% -6% -30% 100%);transition:clip-path 2.8s cubic-bezier(.6,.1,.3,1) .2s}
 .js .bismc .ar.in{clip-path:inset(-30% -6% -30% -6%)}
-.bismc .tr{margin:-.6em 0 0;color:var(--soft);font-size:clamp(20px,2.8vw,28px);max-width:22em;text-wrap:balance}
+.bismc .tr{margin:-.6em 0 0;color:var(--ink);font-weight:500;font-size:clamp(20px,2.8vw,28px);max-width:22em;text-wrap:balance}
 .bismc .fl{margin-top:28px}
 </style>
 <section class="card bismc" id="bism" aria-label="Bismillah">
@@ -227,14 +229,14 @@ section,footer{position:relative;overflow:hidden}
 <style>
 .band{background:radial-gradient(120% 80% at 50% 50%,#4d1322,#2c080f 78%);text-align:center;padding:clamp(64px,11vh,120px) 24px}
 .isa{margin:0 0 10px;font:clamp(36px,5.4vw,52px)/1.15 "Luxurious Script",cursive;font-style:normal;color:var(--blush)}
-.date h2{margin:0;font:500 clamp(32px,5.6vw,56px)/1.1 "Cormorant Garamond",serif;font-style:italic}
+.date h2{margin:0;font:700 clamp(32px,5.8vw,60px)/1.1 "Cormorant Garamond",serif;font-style:italic}
 .date h2 sup,.hijri sup{font-size:.5em}
-.hijri{margin:12px 0 0;font-size:clamp(19px,2.5vw,24px);color:var(--blush)}
+.hijri{margin:12px 0 0;font-size:clamp(20px,2.6vw,26px);font-weight:600;color:var(--blush)}
 .count{display:flex;justify-content:center;flex-wrap:wrap;gap:clamp(14px,3.5vw,40px);margin:clamp(30px,6vh,56px) 0 0;padding:0;list-style:none}
 .count[hidden]{display:none}
 .count li{min-width:72px}
-.count b{display:block;font:500 clamp(42px,7.5vw,72px)/1 "Cormorant Garamond",serif;font-style:normal;font-variant-numeric:lining-nums tabular-nums}
-.count span{font-size:15px;color:var(--soft)}
+.count b{display:block;font:700 clamp(44px,7.5vw,74px)/1 "Cormorant Garamond",serif;font-style:normal;font-variant-numeric:lining-nums tabular-nums}
+.count span{font-size:17px;font-weight:500;color:var(--ink)}
 .after{margin:clamp(30px,6vh,56px) 0 0;font-size:clamp(24px,3.4vw,34px);color:var(--blush)}
 </style>
 <section class="card band date" id="date" aria-label="Date">
@@ -258,11 +260,11 @@ section,footer{position:relative;overflow:hidden}
 .ev-wrap{width:min(100%,1120px);margin:0 auto;display:grid;position:relative}
 .ev{position:relative;z-index:1;display:flex;align-items:center;gap:clamp(6px,1.5vw,18px);--h:clamp(150px,min(30vw,38vh),340px)}
 .ev2{justify-content:flex-end;margin-top:clamp(-40px,-3vw,-10px)}
-.when{position:relative;margin:0;font:600 clamp(20px,2.4vw,26px)/1.3 "Cormorant Garamond",serif;font-style:italic;color:var(--blush);top:calc(var(--h) * -.07)}
-.when span{display:block;font-weight:400;color:var(--soft);font-size:.85em}
+.when{position:relative;margin:0;font:700 clamp(22px,2.6vw,29px)/1.25 "Cormorant Garamond",serif;font-style:italic;color:#f8dfa0;top:calc(var(--h) * -.07)}
+.when span{display:block;font-weight:600;color:var(--ink);font-size:.85em}
 .ev2 .when{text-align:right}
 .midamp{position:absolute;z-index:0;left:50%;top:50%;transform:translate(-50%,-50%);--h:clamp(200px,32vw,380px);opacity:.12;width:max-content}
-.note{text-wrap:balance;text-align:center;color:var(--soft);margin:clamp(28px,5vh,48px) auto 0;max-width:34em}
+.note{text-wrap:balance;text-align:center;font-weight:500;color:var(--ink);margin:clamp(28px,5vh,48px) auto 0;max-width:34em}
 @media(max-width:700px){.ev{flex-direction:column;gap:0;text-align:center}.ev2{flex-direction:column-reverse;margin-top:44px}.ev .when{text-align:center;top:0;margin-top:calc(var(--h) * -.3)}.midamp{--h:240px;opacity:.08}}
 </style>
 <section class="card events" id="events" aria-label="Nikah and Walima">
@@ -311,8 +313,8 @@ section,footer{position:relative;overflow:hidden}
 .dua{padding:clamp(64px,10vh,110px) clamp(24px,5vw,60px)}
 .dua-in{width:min(100%,760px);margin:0 auto}
 .kicker{margin:0 0 6px;font:clamp(36px,5.4vw,52px)/1.1 "Luxurious Script",cursive;font-style:normal;color:var(--blush)}
-.dua .ar{text-wrap:balance;margin:8px 0 0;font-size:clamp(28px,4.6vw,44px);line-height:2}
-.mean{margin:0 auto;font-size:clamp(21px,2.8vw,27px);font-weight:500;max-width:24em;text-wrap:balance}
+.dua .ar{text-wrap:balance;margin:8px 0 0;font-size:clamp(30px,4.8vw,48px);line-height:2}
+.mean{margin:0 auto;font-size:clamp(21px,2.8vw,27px);font-weight:600;max-width:24em;text-wrap:balance}
 .ask-card{position:relative;width:min(100%,600px);margin:clamp(36px,7vh,64px) auto 0;text-align:center;padding:clamp(24px,4vw,36px) clamp(20px,5vw,44px);border:1px solid rgba(210,173,102,.5);border-radius:26px;background:rgba(255,240,238,.04)}
 .ask-card::before{content:"";position:absolute;inset:7px;border:1px solid rgba(210,173,102,.25);border-radius:20px;pointer-events:none}
 .ask-h{margin:0;font:clamp(32px,4.8vw,44px)/1.1 "Luxurious Script",cursive;font-style:normal;color:var(--blush)}
