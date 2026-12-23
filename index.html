@@ -326,25 +326,32 @@ body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.55 "Cormorant Ga
 <style>
 .dua-in{width:min(100%,760px);margin:0 auto}
 .kicker{margin:0 0 6px;font:clamp(36px,5.4vw,52px)/1.1 "Luxurious Script",cursive;font-style:normal;color:var(--blush)}
-.dua .ar{text-wrap:balance;margin:8px 0 0;font-size:clamp(29px,min(4.8vw,5.6vh),48px);line-height:1.9}
-.mean{margin:0 auto;font-size:clamp(21px,2.8vw,27px);font-weight:600;max-width:24em;text-wrap:balance}
-.ask-card{width:min(100%,600px);margin:clamp(20px,4.5vh,48px) auto 0;padding-top:clamp(18px,4vh,40px);background:linear-gradient(90deg,transparent,rgba(210,173,102,.75),transparent) top/min(70%,300px) 1px no-repeat}
-.ask-h{margin:0;font:clamp(27px,min(8vw,4.4vh + 6px),44px)/1.1 "Luxurious Script",cursive;font-style:normal;color:var(--blush)}
-.ask-card p:last-child{margin:8px 0 0;line-height:1.42;font-size:clamp(18px,2.2vw,21px);text-wrap:balance;opacity:.92}
-@media(max-width:700px){.kicker{font-size:clamp(32px,9vw,42px);margin:0}.dua .ar{margin:0;line-height:1.85;padding:.2em .2em .45em!important}.dua .fl{margin:8px auto 12px;width:min(64%,240px)}.mean{line-height:1.36}}
-@media(max-height:780px){.dua .fl{margin:4px auto 10px}.dua .ar{padding:.15em .2em .4em!important}.kicker{margin:0}.ask-card{margin-top:16px;padding-top:14px}.ask-card p:last-child{font-size:clamp(17px,2vw,19px);line-height:1.34;margin-top:4px}.mean{font-size:clamp(19px,2.5vw,24px)}}
-@media(max-height:780px) and (min-width:701px){.ask-card{width:min(100%,680px)}.kicker{font-size:40px}.card.dua{padding-bottom:34px}}
+.dua .ar{text-wrap:balance;margin:8px 0 0;font-size:clamp(31px,min(8.6vw,7.4vh),62px);line-height:1.9}
+.mean{margin:0 auto;font-size:clamp(22px,min(3vw,3.8vh),30px);font-weight:600;max-width:24em;text-wrap:balance}
+.ask-in{width:min(100%,640px);margin:0 auto;text-align:center}
+.ask-lead{margin:18px auto 0;font-size:clamp(22px,min(2.9vw,3.4vh),29px);line-height:1.36;font-weight:600;max-width:21em;text-wrap:balance}
+.ask-in .fl{margin:clamp(12px,2.6vh,24px) auto}
+.ask-in p.b{margin:0 auto;font-size:clamp(19px,min(2.4vw,2.9vh),24px);line-height:1.46;font-weight:500;max-width:25em;text-wrap:balance}
+.ask-in p.b+p.b{margin-top:clamp(10px,2vh,18px);color:var(--blush)}
+@media(max-width:700px){.kicker{font-size:clamp(32px,9vw,42px);margin:0}.dua .ar{margin:0;padding:.25em .2em .5em!important}.dua .fl{width:min(64%,240px)}}
+@media(max-height:600px){.kicker{font-size:36px;margin:0}.ask-lead{margin-top:8px;font-size:20px}.ask-in p.b{font-size:18px;line-height:1.34}.ask-in .fl{margin:8px auto}}
 </style>
-<section class="card dua" id="dua" data-tone aria-label="A du'a and a request from the bride and groom">
+<section class="card dua" id="dua" data-tone aria-label="A du'a for the couple">
   <div class="cc dua-in">
     <p class="kicker rv">A du’a for the couple</p>
     <p class="ar foil rv" lang="ar" dir="rtl" style="--d:.3s">بَارَكَ اللَّهُ لَكَ، وَبَارَكَ عَلَيْكَ،<br>وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ</p>
     <div class="fl static"></div>
     <p class="mean rv" style="--d:.8s">May Allah bless you, shower His blessings upon you, and bring you together in goodness.</p>
-    <div class="ask-card rv" style="--d:1.4s">
-      <p class="ask-h">A request from the bride &amp; groom</p>
-      <p>Please don’t take our photos or share them online without asking us first. Help us keep the day private, warm and comfortable for everyone.</p>
-    </div>
+  </div>
+</section>
+
+<section class="card ask" id="ask" aria-label="A request from the bride and groom">
+  <div class="cc ask-in">
+    <p class="kicker rv">A request from the bride &amp; groom</p>
+    <p class="ask-lead rv" style="--d:.4s">Having you beside us, and being in your du’as, means more to us than words can say.</p>
+    <div class="fl static"></div>
+    <p class="b rv" style="--d:.9s">We would love to keep this day close to our hearts, among the people we hold dear. If you wish to take a photo of us or share one online, please ask us first.</p>
+    <p class="b rv" style="--d:1.5s">Thank you, with all our love, for helping us keep it private, warm and comfortable for everyone.</p>
   </div>
 </section>
 
