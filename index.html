@@ -85,7 +85,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.55 "Cormorant Ga
 #cover.gone{pointer-events:none;background:none}
 .env{position:absolute;inset:0;transform-origin:50% 48.5%;opacity:0;transition:opacity .9s ease,transform 1.9s cubic-bezier(.62,0,.78,.3)}
 #cover.ready .env{opacity:1}
-#cover.zoom .env{transform:scale(5.2)}
+.env{will-change:transform}
+#cover.zoom .env{transform:scale(1.18)}
+#cover.zoom .env .rays{opacity:0;transition:opacity .9s ease}
 #cover.gone .env{visibility:hidden;opacity:0;transition:none}
 .env picture,.env img{position:absolute;left:0;top:0;width:100%;height:100%}
 .env img{object-fit:fill}
@@ -126,7 +128,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.55 "Cormorant Ga
 #cover.lift .seal img{filter:none;transition:filter 1.4s ease}
 @keyframes press{40%{transform:scale(.94)}}
 /* light through the gap */
-.env .rays{position:absolute;left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax;mix-blend-mode:screen;background:conic-gradient(from 8deg,rgba(255,196,96,.0) 0 5deg,rgba(255,205,120,.42) 9deg,transparent 14deg 31deg,rgba(255,196,96,.28) 36deg,transparent 40deg 58deg,rgba(255,214,140,.4) 65deg,transparent 71deg 92deg,rgba(255,190,90,.25) 99deg,transparent 105deg 127deg,rgba(255,205,120,.38) 133deg,transparent 141deg 158deg,rgba(255,220,150,.45) 167deg,transparent 174deg 190deg,rgba(255,196,96,.35) 197deg,transparent 203deg 224deg,rgba(255,205,120,.4) 231deg,transparent 239deg 262deg,rgba(255,190,90,.26) 268deg,transparent 275deg 291deg,rgba(255,214,140,.42) 299deg,transparent 306deg 329deg,rgba(255,196,96,.3) 337deg,transparent 344deg);-webkit-mask-image:radial-gradient(closest-side,#000 4%,rgba(0,0,0,.45) 16%,transparent 42%);mask-image:radial-gradient(closest-side,#000 4%,rgba(0,0,0,.45) 16%,transparent 42%);transition:opacity 2.2s ease .4s}
+.env .rays{position:absolute;left:50%;top:50%;width:140vmax;height:140vmax;margin:-70vmax;mix-blend-mode:screen;background:conic-gradient(from 8deg,rgba(255,196,96,.0) 0 5deg,rgba(255,205,120,.42) 9deg,transparent 14deg 31deg,rgba(255,196,96,.28) 36deg,transparent 40deg 58deg,rgba(255,214,140,.4) 65deg,transparent 71deg 92deg,rgba(255,190,90,.25) 99deg,transparent 105deg 127deg,rgba(255,205,120,.38) 133deg,transparent 141deg 158deg,rgba(255,220,150,.45) 167deg,transparent 174deg 190deg,rgba(255,196,96,.35) 197deg,transparent 203deg 224deg,rgba(255,205,120,.4) 231deg,transparent 239deg 262deg,rgba(255,190,90,.26) 268deg,transparent 275deg 291deg,rgba(255,214,140,.42) 299deg,transparent 306deg 329deg,rgba(255,196,96,.3) 337deg,transparent 344deg);-webkit-mask-image:radial-gradient(closest-side,#000 4%,rgba(0,0,0,.45) 16%,transparent 42%);mask-image:radial-gradient(closest-side,#000 4%,rgba(0,0,0,.45) 16%,transparent 42%);transition:opacity 2.2s ease .4s}
 .env .bloom{position:absolute;left:50%;top:50%;width:130vmin;height:130vmin;margin:-65vmin;mix-blend-mode:screen;background:radial-gradient(closest-side,rgba(255,248,226,.98) 0 6%,rgba(255,222,150,.72) 14%,rgba(255,168,66,.34) 34%,rgba(255,130,40,.10) 62%,transparent);transform:scale(.3);transition:opacity 1.6s ease .1s,transform 2.6s cubic-bezier(.2,.4,.2,1)}
 #cover.lift .bloom{opacity:1;transform:scale(1)}
 #cover.lift .rays{opacity:.95;animation:turn 9s linear forwards}
@@ -134,7 +136,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.55 "Cormorant Ga
 .env .flare{position:absolute;left:50%;top:50%;width:64vmin;height:64vmin;margin:-32vmin;mix-blend-mode:screen;opacity:0;transform:scale(.4);background:radial-gradient(closest-side,rgba(255,252,240,1) 0 10%,rgba(255,226,160,.62) 26%,rgba(255,176,80,.2) 55%,transparent);transition:opacity 1.5s ease .5s,transform 2.4s ease .2s}
 #cover.lift .flare{opacity:1;transform:none}
 /* the camera goes into the light */
-.flood{position:absolute;left:50%;top:48.5%;width:240vmax;height:240vmax;margin:-120vmax;border-radius:50%;background:radial-gradient(closest-side,#fffaf0 0 34%,#ffeec8 46%,rgba(250,200,116,.86) 60%,rgba(240,150,60,.35) 78%,transparent);transform:scale(.02);opacity:0}
+.flood{position:absolute;left:50%;top:48.5%;width:240vmax;height:240vmax;margin:-120vmax;will-change:transform,opacity;border-radius:50%;background:radial-gradient(closest-side,#fffaf0 0 34%,#ffeec8 46%,rgba(250,200,116,.86) 60%,rgba(240,150,60,.35) 78%,transparent);transform:scale(.02);opacity:0}
 #cover.zoom .flood{opacity:1;transform:scale(1.25);transition:transform 1.9s cubic-bezier(.66,0,.7,.45),opacity .5s ease .2s}
 #cover.gone .flood{opacity:0;transform:scale(1.25);transition:opacity .8s ease}
 .amber{position:absolute;inset:0;opacity:0;background:radial-gradient(75vmax 75vmax at 50% 48.5%,#ffc766 0,#e59a3a 24%,#a4501f 52%,#4a1510 100%)}
@@ -541,7 +543,7 @@ const cv = document.getElementById('petals'), cx = cv.getContext('2d');
 const COLS = ['#e2909c', '#f2c4c6'];
 let petals = [], last = 0, PW = 0, PH = 0, mult = 0, want = 0;
 function sizePetals() {
-  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const dpr = Math.min(devicePixelRatio || 1, innerWidth < 640 ? 1.5 : 2);
   PW = innerWidth; PH = innerHeight;
   cv.width = PW * dpr; cv.height = PH * dpr;
   cx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -551,7 +553,7 @@ function spawn(top) {
 }
 let dust = [];
 function burst() {
-  const n = PW < 640 ? 60 : 100;
+  const n = PW < 640 ? 45 : 100;
   for (let i = 0; i < n; i++) {
     const a = Math.random() * 6.283, v = 20 + Math.random() * 110;
     dust.push({ x: PW / 2 + (Math.random() - .5) * PW * .1, y: PH * .49, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .9 - 34, r: .7 + Math.random() * 1.9, age: -Math.random() * 2.2, life: 1.8 + Math.random() * 1.8, ph: Math.random() * 6.28 });
