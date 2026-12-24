@@ -123,6 +123,8 @@ var c=getComputedStyle(d).backgroundColor;r.removeChild(d);if(c&&!/^rgba?\(255, 
 .seal::before{content:"";position:absolute;inset:-9% -12% -20%;background:radial-gradient(closest-side,rgba(10,0,2,.85) 58%,rgba(10,0,2,.35) 78%,transparent);transition:opacity 1.2s ease}
 #cover.lift .seal::before{opacity:.12}
 .env .seal img{position:relative;display:block;width:100%;height:100%}
+.env canvas.fdc{position:absolute;left:0;top:0;width:100%;height:100%}
+.bg canvas{position:absolute;inset:0;width:100%;height:100%}
 .seal::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,250,230,.75) 50%,transparent 60%) 130% 0/300% 100% no-repeat;-webkit-mask:url(seal-ff.webp) center/100% 100%;mask:url(seal-ff.webp) center/100% 100%;animation:shine 5.5s ease-in-out 1.6s infinite}
 @keyframes shine{0%{background-position:130% 0}35%,100%{background-position:-30% 0}}
 #cover.press .seal{animation:press .55s ease}
@@ -132,9 +134,9 @@ var c=getComputedStyle(d).backgroundColor;r.removeChild(d);if(c&&!/^rgba?\(255, 
 .ring .halo{stroke:#ffd98a;stroke-width:4.2;opacity:0;filter:blur(1.6px)}
 .ring .run{stroke:#fff6dc;opacity:0;stroke-dasharray:0 100}
 .ring .t1{stroke-width:2.1}.ring .t2{stroke-width:3.2;stroke:#ffe6a8;filter:blur(.6px)}.ring .t3{stroke-width:6.5;stroke:#ffc65e;filter:blur(2.2px)}
-.seal img{transition:filter .9s ease}
-#cover.ring .seal img{filter:brightness(1.12) drop-shadow(0 0 calc(var(--seal) * .06) rgba(255,200,110,.55))}
-#cover.lift .seal img{filter:none;transition:filter 1.4s ease}
+.seal img,.seal .fdc{transition:filter .9s ease}
+#cover.ring .seal img,#cover.ring .seal .fdc{filter:brightness(1.12) drop-shadow(0 0 calc(var(--seal) * .06) rgba(255,200,110,.55))}
+#cover.lift .seal img,#cover.lift .seal .fdc{filter:none;transition:filter 1.4s ease}
 @keyframes press{40%{transform:scale(.94)}}
 /* light through the gap */
 .env .rays{position:absolute;left:50%;top:50%;width:140vmax;height:140vmax;margin:-70vmax;mix-blend-mode:screen;background:conic-gradient(from 8deg,rgba(255,196,96,.0) 0 5deg,rgba(255,205,120,.42) 9deg,transparent 14deg 31deg,rgba(255,196,96,.28) 36deg,transparent 40deg 58deg,rgba(255,214,140,.4) 65deg,transparent 71deg 92deg,rgba(255,190,90,.25) 99deg,transparent 105deg 127deg,rgba(255,205,120,.38) 133deg,transparent 141deg 158deg,rgba(255,220,150,.45) 167deg,transparent 174deg 190deg,rgba(255,196,96,.35) 197deg,transparent 203deg 224deg,rgba(255,205,120,.4) 231deg,transparent 239deg 262deg,rgba(255,190,90,.26) 268deg,transparent 275deg 291deg,rgba(255,214,140,.42) 299deg,transparent 306deg 329deg,rgba(255,196,96,.3) 337deg,transparent 344deg);-webkit-mask-image:radial-gradient(closest-side,#000 4%,rgba(0,0,0,.45) 16%,transparent 42%);mask-image:radial-gradient(closest-side,#000 4%,rgba(0,0,0,.45) 16%,transparent 42%);transition:opacity 2.2s ease .4s}
@@ -403,6 +405,29 @@ const G = JSON.parse(document.getElementById('glyphs').textContent);
 const NS = 'http://www.w3.org/2000/svg';
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const root = document.documentElement;
+/* Forced dark mode (Samsung Internet and others) dims pictures and shaded backgrounds but leaves canvas drawings alone.
+   On those phones the envelope pictures, the seal and the background inside the arch are redrawn on canvas. */
+if (root.classList.contains('fdark')) {
+  const lim = Math.min(devicePixelRatio || 1, 2);
+  const copy = img => {
+    if (!img.naturalWidth) return;
+    const box = img.getBoundingClientRect(), c = img.__fdc || (img.__fdc = Object.assign(document.createElement('canvas'), { className: 'fdc' }));
+    const w = Math.min(img.naturalWidth, Math.round(Math.max(box.width, 200) * lim)), h = Math.round(w * img.naturalHeight / img.naturalWidth);
+    c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+    if (!c.isConnected) img.after(c);
+    img.style.opacity = 0;
+  };
+  document.querySelectorAll('#cover img').forEach(img => { img.addEventListener('load', () => copy(img)); if (img.complete) copy(img); });
+  const bgc = document.createElement('canvas'); document.querySelector('.bg').appendChild(bgc);
+  const paintBg = () => {
+    const W = Math.ceil(innerWidth / 3), H = Math.ceil(innerHeight / 3), x = bgc.getContext('2d');
+    bgc.width = W; bgc.height = H;
+    x.setTransform(W * 1.2, 0, 0, H * .8, W * .5, H * .45);
+    const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, '#421421'); g.addColorStop(.78, '#2c0a13'); g.addColorStop(1, '#2c0a13');
+    x.fillStyle = g; x.fillRect(-2, -2, 4, 4);
+  };
+  paintBg(); addEventListener('resize', paintBg);
+}
 const mk = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
 const strokes = el => el.querySelectorAll(el.tagName === 'svg' ? ':scope > path' : 'svg > path');
 const isKeep = el => el.classList.contains('keep') || el.classList.contains('fl') ;
