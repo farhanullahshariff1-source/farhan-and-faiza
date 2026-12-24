@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>Farhan &amp; Faiza</title>
 <meta name="description" content="Nikah and Walima, In sha Allah on Tuesday 26 January 2027, Palace Sheesh Mahal, Bengaluru">
 <meta name="robots" content="noindex">
@@ -59,6 +60,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:500 19px/1.55 "Cormoran
 /* room for the marks above and below the letters, which the foil fill would otherwise cut off */
 .fdark .foil{background:none!important;color:#f6d995!important;-webkit-text-fill-color:#f6d995}
 .fdark .ink path{fill:#f1cf86}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark}}
+.sdc{position:absolute;pointer-events:none}
+.sdark .sdg{color:transparent!important;-webkit-text-fill-color:transparent!important;background:none!important;text-shadow:none!important}
+.sdark .sdb{border-color:transparent!important;box-shadow:none!important}
+.sdark .sdlit{background:none!important;-webkit-mask-image:none!important;mask-image:none!important}
+.sdl{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit}
+.sdark .arch svg{visibility:hidden}
+.sdark .key .cc::before{display:none}
 .fdark .bigamp path,.fdark .midamp path{fill:#f2c4c6}
 .ar.foil{padding:.35em .25em .6em!important;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .js .rv{opacity:0;transform:translateY(12px);transition:opacity 1.4s ease var(--d,0s),transform 1.4s cubic-bezier(.2,.7,.2,1) var(--d,0s)}
@@ -73,6 +82,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:500 19px/1.55 "Cormoran
 <script>(function(){var r=document.documentElement;r.classList.add('js');
 /* Some phone browsers (Samsung Internet's dark mode, forced dark in others) darken every page, gradients included,
    which turns the gold lettering brown. They give themselves away here; when they do, the gold switches to solid colours they leave alone. */
+try{if(/[?&]sdark=1/.test(location.search)||(/SamsungBrowser/i.test(navigator.userAgent)&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))r.classList.add('sdark','fdark')}catch(e){}
 try{var d=document.createElement('div');d.style.cssText='position:absolute;width:0;height:0;background-color:canvas;color-scheme:light';r.appendChild(d);
 var c=getComputedStyle(d).backgroundColor;r.removeChild(d);if(c&&!/^rgba?\(255, 255, 255/.test(c))r.classList.add('fdark')}catch(e){}})()</script>
 </head>
@@ -404,7 +414,7 @@ var c=getComputedStyle(d).backgroundColor;r.removeChild(d);if(c&&!/^rgba?\(255, 
 const G = JSON.parse(document.getElementById('glyphs').textContent);
 const NS = 'http://www.w3.org/2000/svg';
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const root = document.documentElement;
+const root = document.documentElement, SDARK = root.classList.contains('sdark');
 /* Forced dark mode (Samsung Internet and others) dims pictures and shaded backgrounds but leaves canvas drawings alone.
    On those phones the envelope pictures, the seal and the background inside the arch are redrawn on canvas. */
 if (root.classList.contains('fdark')) {
@@ -554,6 +564,15 @@ function drawFrame(svg, W, H, a) {
     }
   }
   x.restore(); x.setTransform(k, 0, 0, k, 0, 0);
+  if (SDARK) {
+    /* Samsung dark mode: the gold arch is drawn here instead of in the SVG it would whiten */
+    x.save(); x.translate(box.left, box.top); x.strokeStyle = '#d2ad66'; x.lineWidth = 1.4; x.lineCap = 'round';
+    const m = W / 2;
+    x.stroke(new Path2D(archPath(1, 1, W - 1, H, a))); x.globalAlpha = .7; x.stroke(new Path2D(archPath(11, 16, W - 11, H, a - 6))); x.globalAlpha = 1;
+    x.stroke(new Path2D(`M${m} 1 V-22`));
+    x.fillStyle = '#d2ad66'; x.fill(new Path2D(`M${m} -40 C${m + 9} -28 ${m + 7} -18 ${m} -14 C${m - 7} -18 ${m - 9} -28 ${m} -40 Z`));
+    x.restore();
+  }
   x.fillStyle = x.createPattern(grain, 'repeat'); x.fill(face, 'evenodd');
 }
 function shapeArch(svg) {
@@ -800,6 +819,132 @@ function tick() {
 }
 tick();
 timer = setInterval(tick, 1000);
+/* Samsung Internet in dark mode repaints the page's colours: gold lettering and lines turn white or brown, and the light of the
+   opening goes dull. It leaves canvas drawings alone, so on that browser (and with ?sdark=1, for checking) the gold is drawn on canvas. */
+if (SDARK) {
+  const DPR = Math.min(devicePixelRatio || 1, 2);
+  const HFOIL = [[0, '#9a773a'], [.3, '#f3dc9f'], [.5, '#d2ad66'], [.7, '#f3dc9f'], [1, '#9a773a']];
+  const BRIGHT = [[0, '#e6c47a'], [.28, '#fff1c4'], [.5, '#f0d28c'], [.72, '#fff1c4'], [1, '#e6c47a']];
+  const FOIL = [[0, '#9a773a'], [.25, '#ead08f'], [.45, '#c79a4f'], [.62, '#f6e3a8'], [.82, '#b48a45'], [1, '#8a6a32']];
+  const BLUSH = [[0, '#f6d3d4'], [1, '#d98a97']];
+  const RAYS = [[0.0, "rgba(255,196,96,.0)"], [0.01389, "rgba(255,196,96,.0)"], [0.025, "rgba(255,205,120,.42)"], [0.03889, "rgba(255,200,110,0)"], [0.08611, "rgba(255,200,110,0)"], [0.1, "rgba(255,196,96,.28)"], [0.11111, "rgba(255,200,110,0)"], [0.16111, "rgba(255,200,110,0)"], [0.18056, "rgba(255,214,140,.4)"], [0.19722, "rgba(255,200,110,0)"], [0.25556, "rgba(255,200,110,0)"], [0.275, "rgba(255,190,90,.25)"], [0.29167, "rgba(255,200,110,0)"], [0.35278, "rgba(255,200,110,0)"], [0.36944, "rgba(255,205,120,.38)"], [0.39167, "rgba(255,200,110,0)"], [0.43889, "rgba(255,200,110,0)"], [0.46389, "rgba(255,220,150,.45)"], [0.48333, "rgba(255,200,110,0)"], [0.52778, "rgba(255,200,110,0)"], [0.54722, "rgba(255,196,96,.35)"], [0.56389, "rgba(255,200,110,0)"], [0.62222, "rgba(255,200,110,0)"], [0.64167, "rgba(255,205,120,.4)"], [0.66389, "rgba(255,200,110,0)"], [0.72778, "rgba(255,200,110,0)"], [0.74444, "rgba(255,190,90,.26)"], [0.76389, "rgba(255,200,110,0)"], [0.80833, "rgba(255,200,110,0)"], [0.83056, "rgba(255,214,140,.42)"], [0.85, "rgba(255,200,110,0)"], [0.91389, "rgba(255,200,110,0)"], [0.93611, "rgba(255,196,96,.3)"], [0.95556, "rgba(255,200,110,0)"]];
+  const lin = (x, x0, y0, x1, y1, st) => { const g = x.createLinearGradient(x0, y0, x1, y1); st.forEach(([o, c]) => g.addColorStop(o, c)); return g; };
+  const rad = (x, cx, cy, r, st) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); st.forEach(([o, c]) => g.addColorStop(o, c)); return g; };
+  const posd = el => { if (getComputedStyle(el).position === 'static') el.style.position = 'relative'; };
+  /* A canvas laid over `el`, inside `host`; drawing coordinates are el's own CSS pixels, untouched by any scaling of the card */
+  function sheet(el, host, pad) {
+    const er = el.getBoundingClientRect(), w = el.offsetWidth || er.width, h = el.offsetHeight || er.height;
+    if (!w || !h) return null;
+    const s = er.width / w || 1;
+    let cv = el.__sd;
+    if (!cv) { cv = el.__sd = document.createElement('canvas'); cv.className = 'sdc'; cv.setAttribute('aria-hidden', 'true'); posd(host); host.appendChild(cv); }
+    let ox = -pad, oy = -pad;
+    if (host !== el) { const hr = host.getBoundingClientRect(); ox += (er.left - hr.left) / s; oy += (er.top - hr.top) / s; }
+    Object.assign(cv.style, { left: ox + 'px', top: oy + 'px', width: (w + 2 * pad) + 'px', height: (h + 2 * pad) + 'px' });
+    cv.width = Math.ceil((w + 2 * pad) * DPR); cv.height = Math.ceil((h + 2 * pad) * DPR);
+    const x = cv.getContext('2d');
+    x.setTransform(DPR, 0, 0, DPR, pad * DPR, pad * DPR);
+    return { x, er, s, w, h };
+  }
+  /* Gold text: every word is drawn where the browser laid it out, in the same font */
+  function text(el, fill, all, host) {
+    const cs = getComputedStyle(el), pad = parseFloat(cs.fontSize) * .7;
+    const nodes = [], tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (tw.nextNode()) { const n = tw.currentNode; if (n.data.trim() && (all || n.parentElement === el)) nodes.push(n); }
+    if (!nodes.length) return;
+    if (!all) el.querySelectorAll('*').forEach(c => { if (!c.style.color) { const k = getComputedStyle(c).color; c.style.color = k; c.style.webkitTextFillColor = k; } });
+    const S = sheet(el, host || el, pad); if (!S) return;
+    const { x, er, s, w, h } = S;
+    x.fillStyle = fill === 'bright' ? lin(x, 0, 0, w, w * .18, BRIGHT) : fill === 'foil' ? lin(x, 0, 0, w, w * .18, HFOIL) : fill;
+    const rg = document.createRange();
+    for (const n of nodes) {
+      const ps = getComputedStyle(n.parentElement), rtl = ps.direction === 'rtl', up = ps.textTransform === 'uppercase';
+      x.font = `${ps.fontStyle} ${ps.fontWeight} ${ps.fontSize} ${ps.fontFamily}`;
+      if ('letterSpacing' in x) x.letterSpacing = ps.letterSpacing === 'normal' ? '0px' : ps.letterSpacing;
+      x.direction = rtl ? 'rtl' : 'ltr'; x.textAlign = rtl ? 'right' : 'left'; x.textBaseline = 'alphabetic';
+      for (const m of n.data.matchAll(/\S+/g)) {
+        rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length);
+        const r = rg.getClientRects()[0]; if (!r) continue;
+        const t = up ? m[0].toUpperCase() : m[0], asc = x.measureText(t).fontBoundingBoxAscent;
+        x.fillText(t, ((rtl ? r.right : r.left) - er.left) / s, (r.top - er.top) / s + asc);
+      }
+    }
+    el.classList.add('sdg');
+  }
+  /* Gold drawings (script names, Nikah, Walima, FF, dividers, arrow): the same outlines, painted on canvas */
+  function art(svg) {
+    const host = svg.parentElement, ink = host.classList.contains('ink'), H = svg.getBoundingClientRect().height;
+    const S = sheet(svg, host, Math.max(12, H * .3)); if (!S) return;
+    const { x, er, s } = S, base = x.getTransform();
+    for (const p of svg.querySelectorAll('path')) {
+      if (p.closest('defs,.sheen,.gl')) continue;
+      const M = new DOMMatrix().scale(1 / s).translate(-er.left, -er.top).multiply(p.getScreenCTM());
+      x.setTransform(base.multiply(M));
+      const P = new Path2D(p.getAttribute('d')), cs = getComputedStyle(p);
+      if (ink) {
+        const b = p.getBBox();
+        x.fillStyle = lin(x, b.x, b.y, b.x + b.width, b.y + b.height, /blush/.test(cs.fill) ? BLUSH : FOIL); x.fill(P);
+        if (!/blush/.test(cs.fill) && cs.stroke !== 'none') { x.globalAlpha = .55; x.strokeStyle = '#f3dc9f'; x.lineWidth = 6; x.lineJoin = x.lineCap = 'round'; x.stroke(P); x.globalAlpha = 1; }
+      } else {
+        if (p.classList.contains('f')) { x.fillStyle = cs.stroke !== 'none' ? cs.stroke : '#d2ad66'; x.fill(P); }
+        if (cs.stroke !== 'none') { x.strokeStyle = cs.stroke; x.lineWidth = parseFloat(cs.strokeWidth) || 1.4; x.lineCap = 'round'; x.lineJoin = 'round'; x.stroke(P); }
+      }
+    }
+    svg.style.visibility = 'hidden';
+  }
+  /* The gold button: its face and its dark lettering, both on canvas */
+  function button(btn) {
+    const S = sheet(btn, btn, 0); if (!S) return;
+    const { x, w, h } = S;
+    x.beginPath(); x.roundRect(.5, .5, w - 1, h - 1, h / 2);
+    x.fillStyle = lin(x, 0, 0, w, h, [[0, '#f0d796'], [.55, '#c69b52'], [1, '#e8c983']]); x.fill();
+    x.strokeStyle = '#f3dc9f'; x.lineWidth = 1; x.stroke();
+    btn.classList.add('sdb');
+    const cs = getComputedStyle(btn); x.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    if ('letterSpacing' in x) x.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
+    x.fillStyle = '#2a070d'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(btn.textContent.trim(), w / 2, h / 2 + 1);
+    btn.classList.add('sdg');
+  }
+  /* The light of the opening: rays, glow, flare, the flood of light and the amber wash */
+  function light(el, paint, res) {
+    const cv = document.createElement('canvas'); cv.className = 'sdl'; cv.width = cv.height = res; el.appendChild(cv);
+    paint(cv.getContext('2d'), res); el.classList.add('sdlit');
+  }
+  const R = r => [[0, 'rgba(0,0,0,0)']].concat(r);
+  function lights() {
+    const env = document.querySelector('#cover .env'); if (!env) return;
+    const q = c => env.querySelector(c) || document.querySelector(c);
+    const disc = st => (x, n) => { x.fillStyle = rad(x, n / 2, n / 2, n / 2, st); x.fillRect(0, 0, n, n); };
+    const rays = q('.rays'); if (rays) light(rays, (x, n) => {
+      const g = x.createConicGradient((8 - 90) * Math.PI / 180, n / 2, n / 2); RAYS.forEach(([o, c]) => g.addColorStop(o, c)); g.addColorStop(1, 'rgba(255,200,110,0)');
+      x.fillStyle = g; x.fillRect(0, 0, n, n);
+      x.globalCompositeOperation = 'destination-in';
+      x.fillStyle = rad(x, n / 2, n / 2, n / 2, [[0, '#000'], [.04, '#000'], [.16, 'rgba(0,0,0,.45)'], [.42, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0)']]); x.fillRect(0, 0, n, n);
+    }, 512);
+    const bloom = q('.bloom'); if (bloom) light(bloom, disc([[0, 'rgba(255,248,226,.98)'], [.06, 'rgba(255,248,226,.98)'], [.14, 'rgba(255,222,150,.72)'], [.34, 'rgba(255,168,66,.34)'], [.62, 'rgba(255,130,40,.10)'], [1, 'rgba(255,130,40,0)']]), 256);
+    const flare = q('.flare'); if (flare) light(flare, disc([[0, 'rgba(255,252,240,1)'], [.10, 'rgba(255,252,240,1)'], [.26, 'rgba(255,226,160,.62)'], [.55, 'rgba(255,176,80,.2)'], [1, 'rgba(255,176,80,0)']]), 256);
+    const flood = q('.flood'); if (flood) light(flood, disc([[0, '#fffaf0'], [.34, '#fffaf0'], [.46, '#ffeec8'], [.60, 'rgba(250,200,116,.86)'], [.78, 'rgba(240,150,60,.35)'], [1, 'rgba(240,150,60,0)']]), 256);
+    const amber = q('.amber'); if (amber) {
+      const cv = document.createElement('canvas'); cv.className = 'sdl'; amber.appendChild(cv); amber.classList.add('sdlit');
+      const paint = () => { const W = Math.ceil(innerWidth / 4), H = Math.ceil(innerHeight / 4), x = cv.getContext('2d'); cv.width = W; cv.height = H;
+        x.fillStyle = rad(x, W / 2, H * .485, Math.max(W, H) * .75, [[0, '#ffc766'], [.24, '#e59a3a'], [.52, '#a4501f'], [1, '#4a1510']]); x.fillRect(0, 0, W, H); };
+      paint(); addEventListener('resize', paint);
+    }
+  }
+  function paintAll() {
+    document.querySelectorAll('.ar.foil').forEach(el => text(el, 'bright', true));
+    document.querySelectorAll('.foil:not(.ar)').forEach(el => { if (el.closest('.count')) text(el, 'foil', true, el.parentElement); else text(el, 'foil', true); });
+    document.querySelectorAll('.lbl, .parent, .when, .sign').forEach(el => text(el, el.dataset.gold || (el.dataset.gold = getComputedStyle(el).color), false));
+    document.querySelectorAll('.btn.ghost').forEach(el => text(el, '#f3dc9f', true));
+    document.querySelectorAll('.btn:not(.ghost)').forEach(button);
+    document.querySelectorAll('.ink svg, .fl svg, .down svg').forEach(art);
+  }
+  document.fonts.ready.then(() => requestAnimationFrame(() => { paintAll(); lights(); }));
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(paintAll, 250); });
+  new MutationObserver(ms => { const seen = new Set(); ms.forEach(m => { const el = m.target.nodeType === 1 ? m.target : m.target.parentElement; if (el && el.classList.contains('foil') && !seen.has(el)) { seen.add(el); text(el, 'foil', true, el.parentElement); } }); })
+    .observe(document.getElementById('count'), { subtree: true, childList: true, characterData: true });
+}
 window.__ok = true;
 }
 </script>
