@@ -833,7 +833,7 @@ if (SDARK) {
   const posd = el => { if (getComputedStyle(el).position === 'static') el.style.position = 'relative'; };
   /* A canvas laid over `el`, inside `host`; drawing coordinates are el's own CSS pixels, untouched by any scaling of the card */
   function sheet(el, host, pad) {
-    const er = el.getBoundingClientRect(), w = el.offsetWidth || er.width, h = el.offsetHeight || er.height;
+    const er = el.getBoundingClientRect(), w = el.offsetWidth ?? el.clientWidth ?? er.width, h = el.offsetHeight ?? el.clientHeight ?? er.height;
     if (!w || !h) return null;
     const s = er.width / w || 1;
     let cv = el.__sd;
@@ -875,11 +875,10 @@ if (SDARK) {
   function art(svg) {
     const host = svg.parentElement, ink = host.classList.contains('ink'), H = svg.getBoundingClientRect().height;
     const S = sheet(svg, host, Math.max(12, H * .3)); if (!S) return;
-    const { x, er, s } = S, base = x.getTransform();
+    const { x } = S, base = x.getTransform();
     for (const p of svg.querySelectorAll('path')) {
       if (p.closest('defs,.sheen,.gl')) continue;
-      const M = new DOMMatrix().scale(1 / s).translate(-er.left, -er.top).multiply(p.getScreenCTM());
-      x.setTransform(base.multiply(M));
+      x.setTransform(base.multiply(p.getCTM()));
       const P = new Path2D(p.getAttribute('d')), cs = getComputedStyle(p);
       if (ink) {
         const b = p.getBBox();
