@@ -115,7 +115,7 @@ var c=getComputedStyle(d).backgroundColor;r.removeChild(d);if(c&&!/^rgba?\(255, 
 .env picture,.env img{position:absolute;left:0;top:0;width:100%;height:100%}
 .env img{object-fit:fill}
 .env .in,.env .flap{height:58%}
-.env .in{opacity:0;transition:opacity .6s ease}
+.env .in{opacity:0;transition:opacity 2.2s ease .15s}
 .env .lit,.env .rays,.env .bloom{opacity:0}
 .env .lit{transition:opacity 2.2s ease .15s}
 /* gold ripple running out through the embossing */
@@ -158,7 +158,7 @@ var c=getComputedStyle(d).backgroundColor;r.removeChild(d);if(c&&!/^rgba?\(255, 
 #cover.lift .bloom{opacity:1;transform:scale(1)}
 #cover.lift .rays{opacity:.95;animation:turn 9s linear forwards}
 @keyframes turn{to{transform:rotate(16deg)}}
-.env .flare{position:absolute;left:50%;top:50%;width:64vmin;height:64vmin;margin:-32vmin;mix-blend-mode:screen;opacity:0;transform:scale(.4);background:radial-gradient(closest-side,rgba(255,252,240,1) 0 10%,rgba(255,226,160,.62) 26%,rgba(255,176,80,.2) 55%,transparent);transition:opacity 1.5s ease .5s,transform 2.4s ease .2s}
+.env .flare{position:absolute;left:50%;top:50%;width:64vmin;height:64vmin;margin:-32vmin;mix-blend-mode:screen;opacity:0;transform:scale(.4);background:radial-gradient(closest-side,rgba(255,252,240,1) 0 10%,rgba(255,226,160,.62) 26%,rgba(255,176,80,.2) 55%,transparent);transition:opacity 1.4s ease .15s,transform 2.4s ease .1s}
 #cover.lift .flare{opacity:1;transform:none}
 /* the camera goes into the light */
 .flood{position:absolute;left:50%;top:48.5%;width:240vmax;height:240vmax;margin:-120vmax;will-change:transform,opacity;border-radius:50%;background:radial-gradient(closest-side,#fffaf0 0 34%,#ffeec8 46%,rgba(250,200,116,.86) 60%,rgba(240,150,60,.35) 78%,transparent);transform:scale(.02);opacity:0}
@@ -186,6 +186,9 @@ var c=getComputedStyle(d).backgroundColor;r.removeChild(d);if(c&&!/^rgba?\(255, 
 .noprop #cover .leaf,.noprop #cover .line{-webkit-mask-image:none;mask-image:none;opacity:0;transition:opacity 1.6s ease}
 .noprop #cover.tap .leaf{animation:leaffade 1.9s ease both}.noprop #cover.glow .line{opacity:1}
 /* Reduce Motion: the letter still opens and glows, with fades in place of the zoom, ripple and drift */
+/* smoother on phones: get the hidden layers painted before the tap, and fade the gold line work in rather than sweeping a mask */
+#cover.ready:not(.lift) .env .in,#cover.ready:not(.lift) .env .lit,#cover.ready:not(.lift) .env .flap2{opacity:.001}
+@media (hover:none){.env .line{-webkit-mask-image:none;mask-image:none;opacity:0;transition:opacity 1.9s ease}#cover.ready:not(.glow) .env .line{visibility:visible;opacity:.001}#cover.glow .line{opacity:1}}
 @media (prefers-reduced-motion:reduce){
 #cover .leaf,#cover .line{-webkit-mask-image:none;mask-image:none;opacity:0;transition:opacity 1.6s ease}
 #cover.tap .leaf{animation:leaffade 1.9s ease both}#cover.glow .line{opacity:1}
