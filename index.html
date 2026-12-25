@@ -186,6 +186,10 @@ var c=getComputedStyle(d).backgroundColor;r.removeChild(d);if(c&&!/^rgba?\(255, 
 .noprop #cover .leaf,.noprop #cover .line{-webkit-mask-image:none;mask-image:none;opacity:0;transition:opacity 1.6s ease}
 .noprop #cover.tap .leaf{animation:leaffade 1.9s ease both}.noprop #cover.glow .line{opacity:1}
 /* Reduce Motion: the letter still opens and glows, with fades in place of the zoom, ripple and drift */
+/* the golden trickle along the rose outlines (WebGL), drawn in place of the line picture */
+.env canvas.trickle{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;visibility:hidden}
+#cover.gl .env .line{visibility:hidden!important}
+#cover.gl.glow .env canvas.trickle{visibility:visible}
 /* smoother on phones: get the hidden layers painted before the tap, and fade the gold line work in rather than sweeping a mask */
 #cover.ready:not(.lift) .env .in,#cover.ready:not(.lift) .env .lit,#cover.ready:not(.lift) .env .flap2{opacity:.001}
 @media (hover:none){.env .line{-webkit-mask-image:none;mask-image:none;opacity:0;transition:opacity 1.9s ease}#cover.ready:not(.glow) .env .line{visibility:visible;opacity:.001}#cover.glow .line{opacity:1}}
@@ -726,6 +730,65 @@ function ringLight() {
     el.animate([{ opacity: 0 }, { opacity: a, offset: .12 }, { opacity: a, offset: .8 }, { opacity: 0 }], { duration: 1500, fill: 'forwards' });
   }
 }
+/* Golden light trickling down the rose outlines: from the top left and right, down the vines,
+   into the bottom roses and meeting in the middle. Each pixel's arrival time comes from rose-*-flow.png. */
+const trickle = (() => {
+  if (reduce) return null;
+  const pic = cover.querySelector('.env .line'), img = pic && pic.querySelector('img');
+  if (!img) return null;
+  const kind = matchMedia('(max-aspect-ratio: 33/50)').matches ? 'p' : matchMedia('(max-aspect-ratio: 6/5)').matches ? 's' : 'l';
+  const flow = new Image(); flow.decoding = 'async'; flow.src = 'rose-' + kind + '-flow.png';
+  let gl = null, cv = null, tl = null, ok = false;
+  const VS = 'attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+  const FS = 'precision mediump float;uniform sampler2D L,F;uniform float t;varying vec2 uv;void main(){vec4 c=texture2D(L,uv);float d=t-texture2D(F,uv).r;float on=smoothstep(-.01,.035,d);float h=exp(-d*d/.0012)*step(-.04,d);float a=c.a*clamp(on+h*.9,0.,1.);vec3 col=c.rgb*on+vec3(1.,.8,.42)*c.a*h*1.45;gl_FragColor=vec4(min(col,vec3(a)),a);}';
+  function size() {
+    const r = Math.min(devicePixelRatio || 1, 2), w = Math.round(Math.min(cv.clientWidth * r, img.naturalWidth)), h = Math.round(Math.min(cv.clientHeight * r, img.naturalHeight));
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    gl.viewport(0, 0, cv.width, cv.height);
+  }
+  function draw(t) { size(); gl.uniform1f(tl, t); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+  function init() {
+    try {
+      if (!img.complete || !img.naturalWidth || !flow.complete || !flow.naturalWidth) return false;
+      if (!/rose-[psl]-line/.test(img.currentSrc || img.src) || (img.currentSrc || img.src).indexOf('rose-' + kind + '-line') < 0) return false;
+      cv = document.createElement('canvas'); cv.className = 'trickle'; cv.setAttribute('aria-hidden', 'true');
+      pic.after(cv);
+      gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
+      if (!gl) { cv.remove(); return false; }
+      const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw 0; return o; };
+      const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw 0;
+      gl.useProgram(pr);
+      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const pl = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(pl); gl.vertexAttribPointer(pl, 2, gl.FLOAT, false, 0, 0);
+      const tex = (unit, src, fmt, premul) => {
+        const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, premul);
+        gl.texImage2D(gl.TEXTURE_2D, 0, fmt, fmt, gl.UNSIGNED_BYTE, src);
+        for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      };
+      tex(0, img, gl.RGBA, true); tex(1, flow, gl.LUMINANCE, false);
+      gl.uniform1i(gl.getUniformLocation(pr, 'L'), 0); gl.uniform1i(gl.getUniformLocation(pr, 'F'), 1);
+      tl = gl.getUniformLocation(pr, 't');
+      draw(-1);
+      if (gl.getError() !== gl.NO_ERROR || gl.isContextLost()) throw 0;
+      cv.addEventListener('webglcontextlost', () => { ok = false; cover.classList.remove('gl'); });
+      ok = true; cover.classList.add('gl');
+      return true;
+    } catch (e) { ok = false; if (cv) cv.remove(); cover.classList.remove('gl'); return false; }
+  }
+  return {
+    init() { if (ok) return; const go = () => { if (!init() && !flow.complete) flow.addEventListener('load', init, { once: true }); }; flow.decode ? flow.decode().then(go, go) : go(); },
+    play(dur = 1600) {
+      dur = +new URLSearchParams(location.search).get('trkms') || dur;
+      if (!ok || gl.isContextLost()) { cover.classList.remove('gl'); return; }
+      const t0 = performance.now();
+      const f = now => { const k = (now - t0) / dur; if (!ok) return; if (k >= 1) { draw(2); return; } draw(k * 1.06); requestAnimationFrame(f); };
+      requestAnimationFrame(f);
+    }
+  };
+})();
+if (trickle) ready.then(() => setTimeout(() => trickle.init(), 300));
 async function openCover() {
   if (opened) return;
   opened = true;
@@ -736,7 +799,7 @@ async function openCover() {
   const D = 1400;
   q(D, () => cover.classList.add('tap'));
   q(D + 1350, () => { cover.classList.add('lift'); if (!reduce) burst(); });
-  q(D + 2350, () => cover.classList.add('glow'));
+  q(D + 2350, () => { cover.classList.add('glow'); if (trickle) trickle.play(); });
   q(D + 4200, () => cover.classList.add('zoom'));
   q(D + 5950, () => {
     cover.classList.add('gone');
