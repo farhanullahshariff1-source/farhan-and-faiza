@@ -619,7 +619,7 @@ document.querySelectorAll('.ink[data-k]').forEach(build);
 document.querySelectorAll('.fl').forEach(el => { el.innerHTML = FL; prep(el); });
 monogram(document.getElementById('mono2'));
 
-/* Rose petals over the names card, and gold dust that rises from the envelope */
+/* Rose petals falling behind every card, and gold dust that rises from the envelope */
 const cv = document.getElementById('petals'), cx = cv.getContext('2d');
 const COLS = ['#e2909c', '#f2c4c6'];
 let petals = [], last = 0, PW = 0, PH = 0, mult = 0, want = 0;
@@ -691,7 +691,7 @@ if (!reduce) {
   requestAnimationFrame(loop);
 }
 let namesOn = false, coverOn = true;
-const setPetals = () => { want = namesOn && !coverOn ? 1 : 0; cv.style.zIndex = coverOn ? 21 : 1; cv.style.mixBlendMode = coverOn ? 'screen' : 'normal'; };
+const setPetals = () => { want = !coverOn ? 1 : 0; cv.style.zIndex = coverOn ? 21 : 1; cv.style.mixBlendMode = coverOn ? 'screen' : 'normal'; };
 
 /* Mirror glints around the venue name, one at a time */
 const vname = document.querySelector('.vname');
