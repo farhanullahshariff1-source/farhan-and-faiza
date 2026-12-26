@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Farhan and Faiza//Invitation//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:farhan-faiza-20270126@farhanfaiza.pages.dev
+DTSTAMP:20261226T000000Z
+DTSTART:20270126T124500Z
+DTEND:20270126T180000Z
+SUMMARY:Nikah & Walima: Farhan & Faiza
+LOCATION:Palace Sheesh Mahal\, Gate No 7\, Palace Grounds\, Bellary Road\, Bengaluru 560006
+DESCRIPTION:In sha Allah\, Nikah immediately after maghrib. Walima 8:00 pm onwards. Maghrib will be offered in jama'ah at the venue.\nhttps://farhanfaiza.pages.dev/
+URL:https://farhanfaiza.pages.dev/
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Nikah & Walima of Farhan & Faiza tomorrow\, In sha Allah
+END:VALARM
+END:VEVENT
+END:VCALENDAR
