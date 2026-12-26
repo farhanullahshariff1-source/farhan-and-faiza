@@ -829,7 +829,7 @@ if (trickle) ready.then(() => setTimeout(() => trickle.init(), 300));
 async function openCover() {
   if (opened) return;
   opened = true;
-  try { if (navigator.vibrate) navigator.vibrate(14); } catch (e) {}
+  try { if (navigator.vibrate) navigator.vibrate([45, 40, 30]); } catch (e) {}
   cover.classList.add('press');
   await ready;
   const q = (ms, fn) => setTimeout(fn, ms);
