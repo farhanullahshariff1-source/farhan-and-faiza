@@ -86,7 +86,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:500 19px/1.55 "Cormoran
 <script>(function(){var r=document.documentElement;r.classList.add('js');
 /* Some phone browsers (Samsung Internet's dark mode, forced dark in others) darken every page, gradients included,
    which turns the gold lettering brown. They give themselves away here; when they do, the gold switches to solid colours they leave alone. */
-try{if(/[?&]sdark=1/.test(location.search)||(/SamsungBrowser/i.test(navigator.userAgent)&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))r.classList.add('sdark','fdark')}catch(e){}
+try{if(/[?&]sdark=1/.test(location.search)||(/SamsungBrowser/i.test(navigator.userAgent)&&!/[?&]sdark=0/.test(location.search)))r.classList.add('sdark','fdark')}catch(e){}
 try{var d=document.createElement('div');d.style.cssText='position:absolute;width:0;height:0;background-color:canvas;color-scheme:light';r.appendChild(d);
 var c=getComputedStyle(d).backgroundColor;r.removeChild(d);if(c&&!/^rgba?\(255, 255, 255/.test(c))r.classList.add('fdark')}catch(e){}})()</script>
 </head>
@@ -1030,6 +1030,14 @@ if (SDARK) {
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(paintAll, 250); });
   new MutationObserver(ms => { const seen = new Set(); ms.forEach(m => { const el = m.target.nodeType === 1 ? m.target : m.target.parentElement; if (el && el.classList.contains('foil') && !seen.has(el)) { seen.add(el); text(el, 'foil', true, el.parentElement); } }); })
     .observe(document.getElementById('count'), { subtree: true, childList: true, characterData: true });
+}
+/* ?diag=1 shows what the browser reports, to help check a phone's dark mode */
+if (/[?&]diag=1/.test(location.search)) {
+  const d = document.createElement('div');
+  d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;padding:10px 12px;background:#000;color:#fff;font:13px/1.4 monospace;border-radius:8px;word-break:break-all;pointer-events:none';
+  const mm = q => (matchMedia(q).matches ? 'yes' : 'no');
+  d.textContent = 'UA: ' + navigator.userAgent + ' | dark: ' + mm('(prefers-color-scheme: dark)') + ' | light: ' + mm('(prefers-color-scheme: light)') + ' | classes: ' + document.documentElement.className;
+  document.body.appendChild(d);
 }
 window.__ok = true;
 }
