@@ -115,9 +115,9 @@ var c=getComputedStyle(d).backgroundColor;r.removeChild(d);if(c&&!/^rgba?\(255, 
 .env picture,.env img{position:absolute;left:0;top:0;width:100%;height:100%}
 .env img{object-fit:fill}
 .env .in,.env .flap{height:58%}
-.env .in{opacity:0;transition:opacity 2.2s ease .15s}
+.env .in{opacity:0;transition:opacity 1.5s ease .1s}
 .env .lit,.env .rays,.env .bloom{opacity:0}
-.env .lit{transition:opacity 2.2s ease .15s}
+.env .lit{transition:opacity 1.5s ease .1s}
 /* gold ripple running out through the embossing */
 .env .leaf,.env .line{visibility:hidden}
 .env .leaf{--r:0px;-webkit-mask-image:radial-gradient(circle at 50% 50%,transparent calc(var(--r) - 46vmin),#000 calc(var(--r) - 20vmin),#000 calc(var(--r) - 12vmin),transparent var(--r));mask-image:radial-gradient(circle at 50% 50%,transparent calc(var(--r) - 46vmin),#000 calc(var(--r) - 20vmin),#000 calc(var(--r) - 12vmin),transparent var(--r))}
@@ -125,12 +125,12 @@ var c=getComputedStyle(d).backgroundColor;r.removeChild(d);if(c&&!/^rgba?\(255, 
 #cover.tap .leaf{visibility:visible;--r:calc(75vmax + 46vmin);transition:--r 2.2s cubic-bezier(.3,.2,.5,1)}
 #cover.glow .line{visibility:visible;--r:calc(75vmax + 22vmin);transition:--r 2.1s cubic-bezier(.35,.1,.4,1)}
 /* flap and seal travel together: the seal rides on the tip and never breaks */
-.env .flap{transform-origin:50% 0;transition:transform 2.6s cubic-bezier(.45,.02,.2,1)}
-.ride{position:absolute;inset:0;transition:transform 2.6s cubic-bezier(.45,.02,.2,1);pointer-events:none}
+.env .flap{transform-origin:50% 0;transition:transform 1.8s cubic-bezier(.45,.02,.2,1)}
+.ride{position:absolute;inset:0;transition:transform 1.8s cubic-bezier(.45,.02,.2,1);pointer-events:none}
 #cover.lift .in{opacity:1}
 #cover.lift .lit{opacity:1}
 #cover.lift .flap{transform:scaleY(var(--rise))}
-.env .flap2{opacity:0;filter:brightness(1.45) saturate(.92);transition:transform 2.6s cubic-bezier(.45,.02,.2,1),opacity 1.8s ease}
+.env .flap2{opacity:0;filter:brightness(1.45) saturate(.92);transition:transform 1.8s cubic-bezier(.45,.02,.2,1),opacity 1.4s ease}
 #cover.lift .flap2{opacity:1}
 #cover.lift .ride{transform:translateY(calc((var(--rise) - 1) * 50%))}
 .seal{position:absolute;left:50%;top:50%;width:var(--seal);height:var(--seal);margin:calc(var(--seal) / -2)}
@@ -186,10 +186,10 @@ var c=getComputedStyle(d).backgroundColor;r.removeChild(d);if(c&&!/^rgba?\(255, 
 .noprop #cover .leaf,.noprop #cover .line{-webkit-mask-image:none;mask-image:none;opacity:0;transition:opacity 1.6s ease}
 .noprop #cover.tap .leaf{animation:leaffade 1.9s ease both}.noprop #cover.glow .line{opacity:1}
 /* Reduce Motion: the letter still opens and glows, with fades in place of the zoom, ripple and drift */
-/* the golden trickle along the rose outlines (WebGL), drawn in place of the line picture */
+/* the golden trickle along the rose outlines, then the gold filling the roses (WebGL), drawn in place of the leaf and line pictures */
 .env canvas.trickle{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;visibility:hidden}
-#cover.gl .env .line{visibility:hidden!important}
-#cover.gl.glow .env canvas.trickle{visibility:visible}
+#cover.gl .env .line,#cover.gl .env .leaf{visibility:hidden!important;animation:none!important}
+#cover.gl.ring .env canvas.trickle{visibility:visible}
 /* smoother on phones: get the hidden layers painted before the tap, and fade the gold line work in rather than sweeping a mask */
 #cover.ready:not(.lift) .env .in,#cover.ready:not(.lift) .env .lit,#cover.ready:not(.lift) .env .flap2{opacity:.001}
 @media (hover:none){.env .line{-webkit-mask-image:none;mask-image:none;opacity:0;transition:opacity 1.9s ease}#cover.ready:not(.glow) .env .line{visibility:visible;opacity:.001}#cover.glow .line{opacity:1}}
@@ -735,24 +735,29 @@ function ringLight() {
 const trickle = (() => {
   if (reduce) return null;
   const pic = cover.querySelector('.env .line'), img = pic && pic.querySelector('img');
-  if (!img) return null;
+  const lpic = cover.querySelector('.env .leaf'), limg = lpic && lpic.querySelector('img');
+  if (!img || !limg) return null;
   const kind = matchMedia('(max-aspect-ratio: 33/50)').matches ? 'p' : matchMedia('(max-aspect-ratio: 6/5)').matches ? 's' : 'l';
   const flow = new Image(); flow.decoding = 'async'; flow.src = 'rose-' + kind + '-flow.png';
-  let gl = null, cv = null, tl = null, ok = false;
+  const fill = new Image(); fill.decoding = 'async'; fill.src = 'rose-' + kind + '-fill.png';
+  let gl = null, cv = null, tl = null, ul = null, ok = false;
   const VS = 'attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
-  const FS = 'precision mediump float;uniform sampler2D L,F;uniform float t;varying vec2 uv;void main(){vec4 c=texture2D(L,uv);float d=t-texture2D(F,uv).r;float on=smoothstep(-.01,.035,d);float h=exp(-d*d/.0012)*step(-.04,d);float a=c.a*clamp(on+h*.9,0.,1.);vec3 col=c.rgb*on+vec3(1.,.8,.42)*c.a*h*1.45;gl_FragColor=vec4(min(col,vec3(a)),a);}';
+  const FS = 'precision mediump float;uniform sampler2D L,F,G,H;uniform float t,u;varying vec2 uv;'
+    + 'vec4 run(vec4 c,float d,float w,float k){float on=smoothstep(-.01,.035,d);float h=exp(-d*d/w)*step(-.04,d);float a=c.a*clamp(on+h*.9,0.,1.);vec3 col=c.rgb*on+vec3(1.,.8,.42)*c.a*h*k;return vec4(min(col,vec3(a)),a);}'
+    + 'void main(){vec4 l=run(texture2D(L,uv),t-texture2D(F,uv).r,.0012,1.45);vec4 g=run(texture2D(G,uv),u-texture2D(H,uv).r,.0025,.8);gl_FragColor=l+g*(1.-l.a);}';
   function size() {
     const r = Math.min(devicePixelRatio || 1, 2), w = Math.round(Math.min(cv.clientWidth * r, img.naturalWidth)), h = Math.round(Math.min(cv.clientHeight * r, img.naturalHeight));
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     gl.viewport(0, 0, cv.width, cv.height);
   }
-  function draw(t) { size(); gl.uniform1f(tl, t); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+  function draw(t, u) { size(); gl.uniform1f(tl, t); gl.uniform1f(ul, u); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
   function init() {
     try {
-      if (!img.complete || !img.naturalWidth || !flow.complete || !flow.naturalWidth) return false;
+      if (![img, limg, flow, fill].every(i => i.complete && i.naturalWidth)) return false;
+      if ((limg.currentSrc || limg.src).indexOf('rose-' + kind + '-gold') < 0) return false;
       if (!/rose-[psl]-line/.test(img.currentSrc || img.src) || (img.currentSrc || img.src).indexOf('rose-' + kind + '-line') < 0) return false;
       cv = document.createElement('canvas'); cv.className = 'trickle'; cv.setAttribute('aria-hidden', 'true');
-      pic.after(cv);
+      lpic.after(cv);
       gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
       if (!gl) { cv.remove(); return false; }
       const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw 0; return o; };
@@ -767,10 +772,10 @@ const trickle = (() => {
         gl.texImage2D(gl.TEXTURE_2D, 0, fmt, fmt, gl.UNSIGNED_BYTE, src);
         for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
       };
-      tex(0, img, gl.RGBA, true); tex(1, flow, gl.LUMINANCE, false);
-      gl.uniform1i(gl.getUniformLocation(pr, 'L'), 0); gl.uniform1i(gl.getUniformLocation(pr, 'F'), 1);
-      tl = gl.getUniformLocation(pr, 't');
-      draw(-1);
+      tex(0, img, gl.RGBA, true); tex(1, flow, gl.LUMINANCE, false); tex(2, limg, gl.RGBA, true); tex(3, fill, gl.LUMINANCE, false);
+      ['L', 'F', 'G', 'H'].forEach((n, i) => gl.uniform1i(gl.getUniformLocation(pr, n), i));
+      tl = gl.getUniformLocation(pr, 't'); ul = gl.getUniformLocation(pr, 'u');
+      draw(-1, -1);
       if (gl.getError() !== gl.NO_ERROR || gl.isContextLost()) throw 0;
       cv.addEventListener('webglcontextlost', () => { ok = false; cover.classList.remove('gl'); });
       ok = true; cover.classList.add('gl');
@@ -778,13 +783,22 @@ const trickle = (() => {
     } catch (e) { ok = false; if (cv) cv.remove(); cover.classList.remove('gl'); return false; }
   }
   return {
-    init() { if (ok) return; const go = () => { if (!init() && !flow.complete) flow.addEventListener('load', init, { once: true }); }; flow.decode ? flow.decode().then(go, go) : go(); },
-    play(dur = 1600) {
-      dur = +new URLSearchParams(location.search).get('trkms') || dur;
-      if (!ok || gl.isContextLost()) { cover.classList.remove('gl'); return; }
+    init() { if (ok) return; const dec = i => i.decode ? i.decode().catch(() => {}) : Promise.resolve(); Promise.all([dec(flow), dec(fill)]).then(() => init()); },
+    /* outlines first (dur), then the gold fill starts at fillAt and runs for fillDur */
+    play(dur = 1600, fillAt = 1500, fillDur = 1300) {
+      const slow = +new URLSearchParams(location.search).get('trkms');
+      if (slow) { const f = slow / dur; dur *= f; fillAt *= f; fillDur *= f; }
+      if (!ok || gl.isContextLost()) { cover.classList.remove('gl'); return false; }
       const t0 = performance.now();
-      const f = now => { const k = (now - t0) / dur; if (!ok) return; if (k >= 1) { draw(2); return; } draw(k * 1.06); requestAnimationFrame(f); };
+      const f = now => {
+        if (!ok) return;
+        const e = now - t0, k = e / dur, m = (e - fillAt) / fillDur;
+        if (k >= 1 && m >= 1) { draw(2, 2); return; }
+        draw(k >= 1 ? 2 : k * 1.06, m <= 0 ? -1 : m >= 1 ? 2 : m * 1.06);
+        requestAnimationFrame(f);
+      };
       requestAnimationFrame(f);
+      return true;
     }
   };
 })();
@@ -796,12 +810,14 @@ async function openCover() {
   await ready;
   const q = (ms, fn) => setTimeout(fn, ms);
   cover.classList.add('ring'); ringLight();
+  /* the ring, the golden trickle down the outlines and (without WebGL) the gold ripple all start together */
+  cover.classList.add('tap');
+  if (trickle) trickle.play();
   const D = 1400;
-  q(D, () => cover.classList.add('tap'));
-  q(D + 1350, () => { cover.classList.add('lift'); if (!reduce) burst(); });
-  q(D + 2350, () => { cover.classList.add('glow'); if (trickle) trickle.play(); });
-  q(D + 4200, () => cover.classList.add('zoom'));
-  q(D + 5950, () => {
+  q(D, () => { cover.classList.add('lift'); if (!reduce) burst(); });
+  q(D + 100, () => cover.classList.add('glow'));
+  q(D + 1700, () => cover.classList.add('zoom'));
+  q(D + 3450, () => {
     cover.classList.add('gone');
     root.classList.remove('locked');
     bism.classList.add('arrive');
@@ -811,7 +827,7 @@ async function openCover() {
     play(bism, 0);
     arrowOn = true; setTimeout(moveCards, 3600); stage.focus({ preventScroll: true });
   });
-  q(D + 8200, () => { cover.style.display = 'none'; bism.classList.remove('arrive'); coverOn = false; setPetals(); });
+  q(D + 5700, () => { cover.style.display = 'none'; bism.classList.remove('arrive'); coverOn = false; setPetals(); });
 }
 openBtn.addEventListener('click', openCover);
 
