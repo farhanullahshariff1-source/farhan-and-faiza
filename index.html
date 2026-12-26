@@ -81,6 +81,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:500 19px/1.55 "Cormoran
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--gold)}
 .btn:focus-visible,button:focus-visible{outline:2px solid var(--gold2);outline-offset:4px}
 #petals{position:fixed;inset:0;width:100%;height:100%;z-index:21;pointer-events:none}
+/* phones held sideways: a polite request to turn upright (the cards are built for a tall screen) */
+#turn{display:none;position:fixed;inset:0;z-index:100;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 45%,#4a0f1b,#1f060b 72%);color:#f3dc9f}
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){#turn{display:grid}}
+.tph{width:64px;height:64px;fill:none;stroke:#e6c27d;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transform:rotate(-90deg);animation:tph 3.2s cubic-bezier(.5,0,.3,1) infinite}
+@keyframes tph{0%,18%{transform:rotate(-90deg)}48%,82%{transform:rotate(0)}100%{transform:rotate(-90deg)}}
+.tnm{margin:10px 0 4px;font:400 44px/1.1 "Luxurious Script","Italianno",cursive;color:#f0d49a}
+.ttx{margin:0;font:600 13px/1.4 "Cormorant Garamond",Georgia,serif;letter-spacing:.2em;text-indent:.2em;text-transform:uppercase;color:#ecd5d1}
+@media (prefers-reduced-motion:reduce){.tph{animation:none;transform:none}}
 @media (prefers-reduced-motion:reduce){.js .rv{transform:none;transition:opacity 1.4s ease var(--d,0s)}.js .bismc .ar{clip-path:none!important;transition:opacity 1.6s ease!important}.btn,.btn:hover{transform:none}#petals{display:none}}
 </style>
 <script>(function(){var r=document.documentElement;r.classList.add('js');
@@ -98,6 +106,11 @@ var c=getComputedStyle(d).backgroundColor;r.removeChild(d);if(c&&!/^rgba?\(255, 
   </defs>
 </svg>
 <canvas id="petals" aria-hidden="true"></canvas>
+<div id="turn" role="alert"><div class="tin">
+  <svg class="tph" viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="6" width="24" height="44" rx="5"/><path d="M29 11h6"/><circle cx="32" cy="44.5" r="1.6"/></svg>
+  <p class="tnm">Farhan &amp; Faiza</p>
+  <p class="ttx">Please turn your phone upright</p>
+</div></div>
 
 <style>
 @property --r{syntax:"<length>";inherits:false;initial-value:0px}
@@ -839,6 +852,18 @@ const cards = [...document.querySelectorAll('.card')];
 /* If the Arabic font cannot load, let the Bismillah wrap instead of running off the screen */
 if (document.fonts) document.fonts.ready.then(() => { const b = document.querySelector('.bismc .ar'); if (b.scrollWidth > innerWidth - 40) b.style.whiteSpace = 'normal'; });
 let arrowOn = false, current = bism, queued = false;
+/* while a phone is sideways, remember the card; when it turns upright again, go back to that card */
+const side = matchMedia('(orientation: landscape) and (max-height: 500px) and (pointer: coarse)');
+let upright = bism;
+{
+  const onTurn = () => {
+    if (side.matches) return;
+    const c = upright;
+    const go = () => { stage.scrollTo({ top: c.offsetTop, behavior: 'instant' }); current = c; };
+    requestAnimationFrame(() => requestAnimationFrame(go)); setTimeout(go, 350);
+  };
+  side.addEventListener ? side.addEventListener('change', onTurn) : side.addListener(onTurn);
+}
 function moveCards() {
   queued = false;
   const H = stage.clientHeight, y = stage.scrollTop;
@@ -847,7 +872,7 @@ function moveCards() {
     const d = Math.min(1, Math.max(0, top, H - end) / H), dir = top > 0 ? 1 : -1, k = Math.min(1, d * 1.2);
     body.style.opacity = (1 - k).toFixed(3);
     if (!reduce) body.style.transform = d ? `translateY(${(-dir * d * H * .3).toFixed(1)}px) scale(${(1 - .07 * k).toFixed(4)})` : 'none';
-    if (top <= H * .5 && end > H * .5 && c !== current) { current = c; root.classList.toggle('toned', c.hasAttribute('data-tone')); glint(); }
+    if (top <= H * .5 && end > H * .5 && c !== current) { current = c; if (!side.matches) upright = c; root.classList.toggle('toned', c.hasAttribute('data-tone')); glint(); }
   }
   down.style.opacity = arrowOn ? Math.max(0, 1 - y / (H * .22)).toFixed(2) : 0;
   down.style.pointerEvents = arrowOn && y < H * .2 ? 'auto' : 'none';
